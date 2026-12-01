@@ -9,7 +9,7 @@ function Layout({ children, faq }) {
       <Header />
       <main>{children}</main>
       <Footer faq={faq} />
-      <PromoPopup />
+      {/* <PromoPopup /> */}
       {/* <CookieConsentBanner /> */}
     </>
   );
