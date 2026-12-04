@@ -920,14 +920,15 @@ export default function CanadaCategoryPage({
     calloutText:
       logistics.shippingInfo?.calloutText || DEFAULT_LOGISTICS_SECTION.shippingInfo.calloutText,
   };
+  const rawCemeteryParagraphs =
+    logistics.cemeteryRequirements?.paragraphs?.length > 0
+      ? logistics.cemeteryRequirements.paragraphs
+      : DEFAULT_LOGISTICS_SECTION.cemeteryRequirements.paragraphs;
   const cemetery = {
     heading:
       logistics.cemeteryRequirements?.heading ||
       DEFAULT_LOGISTICS_SECTION.cemeteryRequirements.heading,
-    paragraphs:
-      logistics.cemeteryRequirements?.paragraphs?.length > 0
-        ? logistics.cemeteryRequirements.paragraphs
-        : DEFAULT_LOGISTICS_SECTION.cemeteryRequirements.paragraphs,
+    paragraphs: rawCemeteryParagraphs,
     ctaLabel:
       logistics.cemeteryRequirements?.ctaLabel ||
       DEFAULT_LOGISTICS_SECTION.cemeteryRequirements.ctaLabel,
@@ -935,6 +936,11 @@ export default function CanadaCategoryPage({
       logistics.cemeteryRequirements?.ctaHref ||
       DEFAULT_LOGISTICS_SECTION.cemeteryRequirements.ctaHref,
   };
+  const isCementryCardHtml = (html = '') =>
+    /cementry-data-card|cemetery-data-card/i.test(String(html || ''));
+  const hasCementryCards = cemetery.paragraphs.some(isCementryCardHtml);
+  const cemeteryTextBlocks = cemetery.paragraphs.filter((html) => !isCementryCardHtml(html));
+  const cemeteryCardBlocks = cemetery.paragraphs.filter(isCementryCardHtml);
 
   const citiesSec = sectionData?.citiesSection || DEFAULT_CITIES_SECTION;
   const orderStepsSec = sectionData?.orderStepsSection || DEFAULT_ORDER_STEPS_SECTION;
@@ -1464,23 +1470,49 @@ export default function CanadaCategoryPage({
               </div>
 
               <div id="requirements" className="ca-bylaw-card mt-4">
-                <div className="row align-items-center g-3">
-                  <div className="col-lg-9">
-                    <h3>{cemetery.heading}</h3>
-                    {cemetery.paragraphs.map((pHtml, idx) => (
+                <h3 className="ca-bylaw-heading text-center">{cemetery.heading}</h3>
+                {hasCementryCards ? (
+                  <div className="ca-bylaw-cards-layout">
+                    {cemeteryTextBlocks.map((pHtml, idx) => (
                       <div
-                        key={idx}
-                        className="ca-rich-block"
+                        key={`text-${idx}`}
+                        className="ca-rich-block ca-bylaw-intro"
                         dangerouslySetInnerHTML={{ __html: pHtml }}
                       />
                     ))}
+                    <div className="ca-cementry-cards-row">
+                      {cemeteryCardBlocks.map((pHtml, idx) => (
+                        <div
+                          key={`card-${idx}`}
+                          className="ca-rich-block ca-cementry-card-slot"
+                          dangerouslySetInnerHTML={{ __html: pHtml }}
+                        />
+                      ))}
+                    </div>
+                    <div className="text-center mt-4">
+                      <Link href={cemetery.ctaHref || '/get-quote-now/'} className="btn btn-four">
+                        {cemetery.ctaLabel || 'Confirm Specifications'}
+                      </Link>
+                    </div>
                   </div>
-                  <div className="col-lg-3 text-lg-end">
-                    <Link href={cemetery.ctaHref || '/get-quote-now/'} className="btn btn-four">
-                      {cemetery.ctaLabel || 'Confirm Specifications'}
-                    </Link>
+                ) : (
+                  <div className="row align-items-center g-3">
+                    <div className="col-lg-9">
+                      {cemetery.paragraphs.map((pHtml, idx) => (
+                        <div
+                          key={idx}
+                          className="ca-rich-block"
+                          dangerouslySetInnerHTML={{ __html: pHtml }}
+                        />
+                      ))}
+                    </div>
+                    <div className="col-lg-3 text-lg-end">
+                      <Link href={cemetery.ctaHref || '/get-quote-now/'} className="btn btn-four">
+                        {cemetery.ctaLabel || 'Confirm Specifications'}
+                      </Link>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           </section>
@@ -2121,11 +2153,92 @@ export default function CanadaCategoryPage({
           padding: 28px;
           box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
         }
-        .ca-bylaw-card h3 {
+        .ca-bylaw-card h3,
+        .ca-bylaw-heading {
           font-size: 22px;
           font-weight: 700;
           color: #1b1b1b;
-          margin-bottom: 10px;
+          text-align: center;
+          margin-bottom: 16px;
+        }
+        .ca-bylaw-intro {
+          text-align: center;
+          max-width: 72ch;
+          margin: 0 auto 20px;
+        }
+        .ca-cementry-cards-row {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+          gap: 16px;
+          align-items: stretch;
+        }
+        .ca-cementry-card-slot {
+          display: contents;
+        }
+        .ca-cementry-card-slot :global(> p) {
+          grid-column: 1 / -1;
+          text-align: center;
+          margin-bottom: 4px;
+        }
+        .ca-cementry-cards-row :global(.cementry-data-row),
+        .ca-cementry-cards-row :global(.cemetery-data-row) {
+          grid-column: 1 / -1;
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+          gap: 16px;
+          align-items: stretch;
+        }
+        .ca-bylaw-card :global(.cementry-data-card),
+        .ca-bylaw-card :global(.cemetery-data-card) {
+          background: #fbf8f4;
+          border: 1px solid #eadbc8;
+          border-top: 3px solid #aa7d4a;
+          border-radius: 10px;
+          padding: 20px;
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+          transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .ca-bylaw-card :global(.cementry-data-card:hover),
+        .ca-bylaw-card :global(.cemetery-data-card:hover) {
+          transform: translateY(-3px);
+          border-color: #aa7d4a;
+          border-top-color: #d95404;
+          box-shadow: 0 10px 24px rgba(170, 125, 74, 0.14);
+        }
+        .ca-bylaw-card :global(.cementry-data-card h4),
+        .ca-bylaw-card :global(.cementry-data-card h5),
+        .ca-bylaw-card :global(.cemetery-data-card h4),
+        .ca-bylaw-card :global(.cemetery-data-card h5) {
+          font-size: 17px;
+          font-weight: 700;
+          color: #1b1b1b;
+          margin-bottom: 8px;
+        }
+        .ca-bylaw-card :global(.cementry-data-card p),
+        .ca-bylaw-card :global(.cemetery-data-card p) {
+          font-size: 14.5px;
+          line-height: 1.6;
+          color: #4a4a4a;
+          margin-bottom: 8px;
+        }
+        .ca-bylaw-card :global(.cementry-data-card p:last-child),
+        .ca-bylaw-card :global(.cemetery-data-card p:last-child) {
+          margin-bottom: 0;
+        }
+        .ca-bylaw-card :global(.cementry-data-card ul),
+        .ca-bylaw-card :global(.cemetery-data-card ul) {
+          padding-left: 18px;
+          margin-bottom: 0;
+        }
+        .ca-bylaw-card :global(.cementry-data-card li),
+        .ca-bylaw-card :global(.cemetery-data-card li) {
+          font-size: 14px;
+          line-height: 1.55;
+          color: #4a4a4a;
+          margin-bottom: 4px;
         }
 
         /* ---------------- CITIES, STEPS & RESOURCES ---------------- */
@@ -2325,12 +2438,18 @@ export default function CanadaCategoryPage({
         }
 
         @media (max-width: 767px) {
+          .ca-bylaw-card {
+            padding: 20px;
+          }
           .ca-overlay-grid {
             grid-template-columns: repeat(2, 1fr);
           }
           .ca-glance-grid,
           .ca-steps-grid,
-          .ca-resources-grid {
+          .ca-resources-grid,
+          .ca-cementry-cards-row,
+          .ca-cementry-cards-row :global(.cementry-data-row),
+          .ca-cementry-cards-row :global(.cemetery-data-row) {
             grid-template-columns: 1fr;
           }
           .ca-cities-grid :global(.ca-city-card) {
