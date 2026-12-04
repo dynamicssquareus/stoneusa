@@ -43,35 +43,68 @@ module.exports = {
   ],
 
   additionalPaths: async (config) => {
-    const res = await fetch(
-      'https://stonediscoverusaapi.onrender.com/api/frontend/categories/'
-    );
-    const categories = getCategoriesArray(await res.json());
+    const mainApiBase = (
+      process.env.NEXT_PUBLIC_MAIN_API_URL ||
+      'https://stonediscoverusaapi.onrender.com/api/frontend'
+    ).replace(/\/$/, '');
 
     const urls = new Set();
 
-    for (const cat of categories) {
-      if (!cat?.slug || EXCLUDED_CATEGORY_SLUGS.has(cat.slug)) continue;
+    try {
+      const [catRes, sectionCitiesRes] = await Promise.allSettled([
+        fetch(`${mainApiBase}/categories/`),
+        fetch(`${mainApiBase}/sections/canada/cities`),
+      ]);
 
-      if (STATIC_CATEGORY_ROUTES.has(cat.slug)) {
-        addUrl(urls, `/${cat.slug}/`);
-      }
-
-      if (Array.isArray(cat.subcategories)) {
-        for (const sub of cat.subcategories) {
-          if (!sub?.slug) continue;
+      if (catRes.status === 'fulfilled' && catRes.value.ok) {
+        const categories = getCategoriesArray(await catRes.value.json());
+        for (const cat of categories) {
+          if (!cat?.slug || EXCLUDED_CATEGORY_SLUGS.has(cat.slug)) continue;
 
           if (STATIC_CATEGORY_ROUTES.has(cat.slug)) {
-            addUrl(urls, `/${cat.slug}/${sub.slug}/`);
+            addUrl(urls, `/${cat.slug}/`);
+          }
+
+          if (Array.isArray(cat.subcategories)) {
+            for (const sub of cat.subcategories) {
+              if (!sub?.slug) continue;
+
+              if (cat.slug.toLowerCase() === 'canada') {
+                const cleanCitySlug = String(sub.slug).toLowerCase().replace(/^canada-/, '').trim();
+                if (cleanCitySlug) {
+                  addUrl(urls, `/canada/${cleanCitySlug}/`);
+                }
+              } else if (STATIC_CATEGORY_ROUTES.has(cat.slug)) {
+                addUrl(urls, `/${cat.slug}/${sub.slug}/`);
+              }
+            }
           }
         }
       }
+
+      if (sectionCitiesRes.status === 'fulfilled' && sectionCitiesRes.value.ok) {
+        const cityPayload = await sectionCitiesRes.value.json();
+        const apiCities = Array.isArray(cityPayload?.cities) ? cityPayload.cities : [];
+        for (const city of apiCities) {
+          if (city?.slug && !city?.noindex) {
+            addUrl(urls, `/canada/${city.slug}/`);
+          }
+        }
+      }
+    } catch (err) {
+      console.error('Error building additional sitemap paths:', err);
     }
 
     const staticUrls = [
       // '/catalog-download/',
       // '/contact-us/',
-     '/location/' 
+     '/location/',
+     '/canada/',
+     '/canada/toronto/',
+     '/canada/edmonton/',
+     '/canada/montreal/',
+     '/canada/ottawa/',
+     '/canada/calgary/',
     ];
 
     const allUrls = [...new Set([...urls, ...staticUrls])];

@@ -35,7 +35,7 @@ const sanitizeOptions = {
 
 const sanitizeRichText = (html = '') => sanitizeHtml(html || '', sanitizeOptions);
 
-const STATIC_CATEGORY_ROUTES = new Set(['granite', 'headstones', 'location', 'natural-stones']);
+const STATIC_CATEGORY_ROUTES = new Set(['granite', 'headstones', 'location', 'natural-stones', 'canada']);
 
 export const getStaticPaths = async () => {
     try {
@@ -46,7 +46,7 @@ export const getStaticPaths = async () => {
 
         const categoriesRaw = await res.json()
         const paths = getCategoriesArray(categoriesRaw)
-            .filter((category) => category?.slug && !STATIC_CATEGORY_ROUTES.has(category.slug))
+            .filter((category) => category?.slug && !STATIC_CATEGORY_ROUTES.has(category.slug.toLowerCase()))
             .map((category) => ({
                 params: { categorySlug: category.slug },
             }));
@@ -64,6 +64,14 @@ export const getStaticPaths = async () => {
 export const getStaticProps = async ({ params }) => {
     try {
         const categorySlug = params?.categorySlug || '';
+        if (categorySlug.toLowerCase() === 'canada') {
+            return {
+                redirect: {
+                    destination: '/canada/',
+                    permanent: true,
+                },
+            };
+        }
         const res = await fetch(process.env.NEXT_PUBLIC_PRODUCT_CATEGORY_API_URL)
         if (!res.ok) {
             throw new Error('Failed to fetch categories');

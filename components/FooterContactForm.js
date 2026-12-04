@@ -10,15 +10,17 @@ const FooterContactForm = ({faq}) => {
     const router = useRouter();
 
     // Define the pathname of the page where you want to hide the component
-    const hiddenPagePaths = ['/contact-us', '/thank-you','/get-quote-now','/catalog-download'];
+    const hiddenPagePaths = ['/contact-us', '/thank-you','/get-quote-now','/catalog-download', '/canada'];
 
+    const currentAsPath = (router.asPath || '').toLowerCase();
     const hideTombstonePages =
-  router.asPath.startsWith('/tombstones-monuments') ||
-    router.asPath.startsWith('/headstones') ||
-    router.asPath.startsWith('/location') ||
-     router.asPath.startsWith('/product') ||
-  router.asPath.startsWith('/natural-stones') ||
-  router.asPath.startsWith('/granite') ||
+  currentAsPath.startsWith('/tombstones-monuments') ||
+    currentAsPath.startsWith('/headstones') ||
+    currentAsPath.startsWith('/location') ||
+     currentAsPath.startsWith('/product') ||
+  currentAsPath.startsWith('/natural-stones') ||
+  currentAsPath.startsWith('/granite') ||
+  currentAsPath.startsWith('/canada') ||
   router.pathname === '/[categoryslug]';
 
     // Check for exact match pages OR tombstone category pages
