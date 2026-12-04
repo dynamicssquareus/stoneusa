@@ -2184,7 +2184,7 @@ export default function CanadaCategoryPage({
         .ca-cementry-cards-row :global(.cemetery-data-row) {
           grid-column: 1 / -1;
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
           gap: 16px;
           align-items: stretch;
         }
