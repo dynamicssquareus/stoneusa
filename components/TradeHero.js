@@ -82,7 +82,7 @@ export default function TradeHero({
               ) : (
                 <>
                   {titlePrefix}
-                  {titleHighlight && <span className="th-highlight">{titleHighlight}</span>}
+                  {titleHighlight && <span className="th-highlight"> {titleHighlight}</span>}
                   {titleSuffix}
                 </>
               )}

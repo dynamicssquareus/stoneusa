@@ -604,6 +604,14 @@ const sanitizeSectionPayload = (rawSection) => {
       heading: citiesSection.heading || DEFAULT_CITIES_SECTION.heading,
       headingHighlight: citiesSection.headingHighlight ?? DEFAULT_CITIES_SECTION.headingHighlight,
       subheading: sanitizeRichHtml(citiesSection.subheading || DEFAULT_CITIES_SECTION.subheading),
+      items: sortByOrder(citiesSection.items || [])
+        .filter((c) => c && (c.name || c.href))
+        .map((c) => ({
+          name: (c.name || '').trim(),
+          province: (c.province || '').trim(),
+          icon: (c.icon || 'bi-geo-alt-fill').trim(),
+          href: (c.href || '#').trim(),
+        })),
     },
 
     orderStepsSection: {
@@ -835,7 +843,6 @@ export default function CanadaCategoryPage({
   resources = [],
   cityCards = [],
 }) {
-  const citiesToShow = cityCards.length > 0 ? cityCards : buildCanadaCityCards([]);
   const [openFaq, setOpenFaq] = useState('1');
 
   const toggleFaq = (id) => {
@@ -943,6 +950,12 @@ export default function CanadaCategoryPage({
   const cemeteryCardBlocks = cemetery.paragraphs.filter(isCementryCardHtml);
 
   const citiesSec = sectionData?.citiesSection || DEFAULT_CITIES_SECTION;
+  const citiesToShow =
+    Array.isArray(citiesSec.items) && citiesSec.items.length > 0
+      ? citiesSec.items
+      : cityCards.length > 0
+      ? cityCards
+      : buildCanadaCityCards([]);
   const orderStepsSec = sectionData?.orderStepsSection || DEFAULT_ORDER_STEPS_SECTION;
   const orderSteps =
     orderStepsSec.steps && orderStepsSec.steps.length > 0
@@ -1536,14 +1549,18 @@ export default function CanadaCategoryPage({
               </div>
 
               <div className="ca-cities-grid">
-                {citiesToShow.map((city) => (
-                  <Link href={city.href} key={city.slug || city.name} className="ca-city-card">
+                {citiesToShow.map((city, idx) => (
+                  <Link
+                    href={city.href || '#'}
+                    key={city.slug || city.href || city.name || idx}
+                    className="ca-city-card"
+                  >
                     <span className="ca-city-pin">
-                      <i className="bi bi-geo-alt-fill"></i>
+                      <i className={`bi ${city.icon || 'bi-geo-alt-fill'}`}></i>
                     </span>
                     <div className="ca-city-txt">
                       <strong>{city.name}</strong>
-                      <span>{city.province}</span>
+                      {city.province ? <span>{city.province}</span> : null}
                     </div>
                     <i className="bi bi-chevron-right ca-city-chev"></i>
                   </Link>

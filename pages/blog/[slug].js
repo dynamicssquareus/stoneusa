@@ -191,13 +191,24 @@ const BlogPost = ({ post, relatedPosts, relatedHeading, categories, error }) => 
                   <div className="combo-sect">
                     <div className="d-flex blog-author">
                       <span>
-                        By{' '}
-                        <Link href={`/blog/author/${post.author?.slug || post.author?._id}`}>
-                          {post.author?.name || 'Author'}
-                        </Link>
+                        Written by :{' '}
+                        <strong>
+                          <Link href={`/blog/author/${post.author?.slug || post.author?._id}`}>
+                            {post.author?.name || 'Author'}
+                          </Link>
+                        </strong>
+                        <br />
+                        Reviewed by : {' '}
+                        <strong>
+                          <Link href={`/blog/author/${post.reviewer?.slug || post.reviewer?._id}`}>
+                            {post.reviewer?.name || 'Stone Discover Team'}
+                          </Link>
+                        </strong>
                       </span>
                       <span className="mx-2">|</span>
-                      <span>{formatDateSafe(post?.publishedAt || post?.updatedAt || dateFromObjectId(post?._id))}</span>
+                      <span><strong>Published:</strong> {formatDateSafe(post?.publishedAt || post?.updatedAt || dateFromObjectId(post?._id))}<br></br><strong>Last updated:</strong> {formatDateSafe(post?.updatedAt || post?.publishedAt || dateFromObjectId(post?._id))}</span>
+                      <span className="mx-2">|</span>
+                      <span><strong> {post.readtimes || ' '} min read</strong></span>
                     </div>
                     <div className="mb-4 post-sharing">
                       <span>Share: </span>
