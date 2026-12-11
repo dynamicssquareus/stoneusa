@@ -200,7 +200,7 @@ const BlogPost = ({ post, relatedPosts, relatedHeading, categories, error }) => 
                         <br />
                         Reviewed by : {' '}
                         <strong>
-                          <Link href={`/blog/author/${post.reviewer?.slug || post.reviewer?._id}`}>
+                          <Link href={`/blog/author/${post.reviewer?.slug || post.reviewer?._id || ''}`}>
                             {post.reviewer?.name || 'Stone Discover Team'}
                           </Link>
                         </strong>

@@ -1497,6 +1497,11 @@
   "source": "/variety-of-granites/",
   "destination": "/granite/",
   "statusCode": 301
+  },
+  {
+  "source": "/blog/author/himanshi-bhadoria/",
+  "destination": "/blog/author/himanshi-bhadauria/",
+  "statusCode": 301
   }
   ]
 }
